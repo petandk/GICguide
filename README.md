@@ -1,16 +1,111 @@
 # GIC Guide – Black Matter Planner
 
-A small fan-made planner for the **Black Hole (Black Matter) shop** in *Galaxy Idle Clicker*.
-Enter your Big Bang / Supernova / Black Hole Journey and it shows the shop in the game's own 4×9 layout,
-which upgrades are unlocked, what each costs at your Supernova count, and what to buy next.
+A fan-made helper for the **Black Hole (Black Matter) shop** in *Galaxy Idle Clicker*.
+It shows the shop in the same layout as the game, tells you what is unlocked, what each upgrade costs at your Supernova count, and **which upgrade to buy next**.
 
-- Edit any cost or unlock level in the **Costs form** when your game differs from the wiki.
-- Save your own builds per Big Bang / Supernova / Journey.
-- Progress is stored only in your browser (localStorage). Optional backup/export on the *Data* tab.
+**Open it here:** https://rmanzanas.com/GICguide/ (nothing to install)
 
-Plain HTML/CSS/JS, no build step, no tracking. Open `index.html` or use the GitHub Pages site.
+---
 
-## Credits and disclaimer
-Not affiliated with the game's developer. Game data comes from the community wiki
-(gic.game-vault.net), Steam community posts, and the author's own game. Costs for Big Bang and
-anything the sources did not cover are marked as unverified. All artwork here is original; icons are emoji.
+## ⚡ Quick start (60 seconds)
+
+1. Open the link above.
+2. In the top bar, write **your numbers from the game**:
+
+   | Box | What to write |
+   |---|---|
+   | **Big Bangs** | How many Big Bangs you have done (`0` if none) |
+   | **Supernovas** | How many Supernova Collapses you have done |
+   | **Black Hole Journey #** | The number on the Black Hole banner in the game ("Black Hole Journey **#8**") |
+   | **Bonus BM** | Leave `0`. Only change it if the Black Matter you have in the game is *higher* than the Journey number |
+
+3. Look at the **shop**. The tile with the **pulsing gold border and "▶ BUY NEXT"** is what to buy first.
+4. Buy it in the game, then **click that tile** in the app. It turns green and the gold marker moves to the next one.
+5. When you travel through the Black Hole, press **"Travel → next Journey"**. Repeat from step 3.
+
+That's it. Everything else below is optional.
+
+---
+
+## How to read the shop
+
+The shop uses the **same 4 columns × 9 rows as the game**: *Resources QoL* (column 1), *General QoL* (columns 2 and 3), *Multipliers* (column 4).
+
+| Tile looks like | Meaning |
+|---|---|
+| 🟦 Blue | Unlocked, not bought yet |
+| 🟩 Green | You marked it as bought |
+| 🟨 Gold, "Permanent – free" | Already permanent thanks to your Supernovas, costs 0 |
+| 🟥 Red with a lock | Locked. The text says why (for example *"2 more Black Hole Travels"* or *"Reach Supernova Collapse #4"*) |
+| ✨ Pulsing gold + **BUY NEXT** | The next thing to buy |
+| Pulsing red + **NEED n MORE BM** | It is next, but you don't have enough Black Matter |
+| Purple number in the corner | Its position in your buy order |
+
+The **circle** on each tile is the Black Matter cost. Its border colour shows how trustworthy the number is:
+
+- 🟢 **green** – I saw it in a real game
+- 🟡 **gold** – you edited it
+- 🔵 **blue** – taken from the wiki
+- ⚪ **dashed** – unverified guess (Big Bang prices)
+
+On tiles with an extra condition (for example *"Reach Hell in SN4"*) there is a small checkbox: tick it when you have met the condition.
+
+---
+
+## Features
+
+### Shop tab
+- **Black Matter** (top bar) = your Journey number + Bonus BM.
+- **Next to buy / Plan for this run** (right side): the buy order with a budget bar, so you can see if you are over budget.
+- Buttons under the plan:
+  - **Mark plan bought** – ticks everything in the plan that fits your Black Matter.
+  - **Clear bought** – unticks everything.
+  - **Save as my build** – saves the upgrades you ticked, *in the order you ticked them*, for your current Big Bang / Supernova / Journey.
+  - **Travel → next Journey** – goes to the next Journey and clears the ticks (the game refunds your Black Matter on each travel).
+- **✎** on a tile (small pencil, bottom-right): fix that upgrade's **cost** or **Journey needed** if your game shows something different.
+- **hide locked** (top bar): hides all locked tiles.
+
+Where does the plan come from? In this order:
+1. **Your own saved build** (it also carries forward to later Journeys until you save a new one).
+2. The **wiki guide** (only for Supernova 0, Journeys 1–10).
+3. **My guess** ranking (shown as "my guess (no build saved)"). This is the weakest option, so save your own builds.
+
+### Costs form tab
+A table of every upgrade: **BM cost** and **Journey needed** per Supernova (0–7).
+- Pick the **Big Bang #** and which **Supernova column** to see (current one, a specific one, or all).
+- **Type a number** to correct it. **Clear the cell** to go back to the wiki value.
+- *Journey needed* carries forward to later Supernovas until you set a new one. Costs don't, so set each Supernova separately.
+- By default only rows that matter for you are shown. Tick **show all upgrades** to see everything.
+
+This is where you add Big Bang prices when you see them in your game.
+
+### My builds tab
+Your saved builds, plus the wiki's builds for Journeys 1–10 with a **"copy to my builds"** button.
+
+### Reference tab
+Supernova requirements, Supernova Essence perks, the Big Bang 1 preview (keep / get / improved / reset) and the wiki's Light Years table.
+
+### Data tab (saving)
+- Your progress is saved **automatically in your browser**. Nothing is uploaded anywhere.
+- **Download backup / Import backup**: move your data to another device or keep a safe copy.
+- **Save to file… / Open data file…**: writes every change to a file on your PC. Works in Chrome and Edge. In **Brave** first turn on `brave://flags/#file-system-access-api` and restart the browser.
+
+> ⚠️ Clearing your browser's site data deletes your progress. Download a backup now and then.
+
+---
+
+## Good to know (limits)
+
+- **Black Matter = Journey number** is confirmed for the Journeys I could check. If your game shows more, use *Bonus BM*.
+- **After Supernovas, many unlock levels drop** below what the wiki says. Where I saw your game, I used it. If a tile is locked in the app but open in your game (or the other way round), fix it with ✎.
+- **Big Bang prices and unlocks are unknown** (only "Safe Mode at Journey 1" is confirmed). Fill them in as you see them.
+- **Journey 11 and later:** there is no public guide, so the suggested order is a guess. Save your own builds.
+- **Area Skip** and **Extra Orbs** have no known unlock Journey.
+- The **Light Years needed** per Journey changes with your Supernova count. There is a small box in the Shop sidebar where you can write the number your game shows.
+- "Permanent after Supernova N" comes from the wiki.
+
+## Sources and disclaimer
+Fan-made, **not affiliated with the game or its developer**. Data comes from the community wiki (gic.game-vault.net), Steam community posts, and the author's own game. Artwork here is original; icons are emoji. Fonts: Press Start 2P and Pixelify Sans (Google Fonts, SIL OFL).
+
+## For developers
+Plain HTML/CSS/JS, no build step: `index.html`, `css/style.css`, `js/data.js` (game data), `js/app.js` (logic), `assets/`. Open `index.html` directly or serve the folder with any static host.
