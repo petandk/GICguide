@@ -94,6 +94,6 @@ a,.btn{color:var(--gold)}.btn{display:inline-block;padding:6px 10px;border:2px s
 button:disabled{opacity:.4;cursor:not-allowed}button:disabled:hover{border-color:var(--steel);color:var(--tx)}
 .tile:focus-visible,.nextcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .journey{display:flex;align-items:center;gap:14px;text-align:left}.journey .jtxt{flex:1;text-align:center;min-width:0}
-.travel{flex:none;min-width:170px;font:8px var(--px);line-height:1.4;text-align:center;white-space:nowrap;background:#1b2484;color:#fff;border:2px solid #c8c400;box-shadow:0 0 0 2px #000,inset 0 -3px 0 #101658;padding:11px 18px 7px;margin-top:8px;text-shadow:1px 1px 0 #000}
+.travel{flex:none;min-width:170px;font:8px var(--px);line-height:1.4;text-align:center;white-space:nowrap;background:#1b2484;color:#fff;border:2px solid #c8c400;box-shadow:0 0 0 2px #000,inset 0 -3px 0 #101658;padding:9px 18px;margin:0;text-shadow:1px 1px 0 #000}
 .travel:hover{background:#2c38c4;color:#fff;border-color:#fff35c}.travel:active{transform:translateY(2px);box-shadow:0 0 0 2px #000,inset 0 -1px 0 #101658}
 @media(max-width:760px){.journey{flex-direction:column;gap:10px}.travel{width:100%;padding:10px}}
