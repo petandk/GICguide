@@ -59,8 +59,8 @@ The shop uses the **same 4 columns × 9 rows as the game**: *Resources QoL* (col
 
 The **circle** on each tile is the Black Matter cost. Its border colour shows how trustworthy the number is:
 
-- 🟢 **green** – I saw it in a real game
-- 🟡 **gold** – you edited it
+- 🟢 **green** – confirmed by a player (hover it to see how many)
+- 🟡 **gold** – you edited it yourself
 - 🔵 **blue** – taken from the wiki
 - ⚪ **dashed** – unverified guess (Big Bang prices)
 
@@ -110,6 +110,18 @@ Supernova requirements, Supernova Essence perks, the Big Bang 1 preview (keep / 
 
 ---
 
+## Help everyone: share your corrections
+
+The wiki is incomplete, and the game changes some costs and unlock levels as you go through Supernovas and Big Bangs. If your game shows something different from the app:
+
+1. Fix it with the **✎** pencil on the tile (or in the **Costs form**). It works for you immediately.
+2. To share it, press **"Share this value on GitHub"** in that same ✎ window. It opens a pre-filled GitHub issue (you need a free GitHub account). Or go to **Data → Share your corrections → Show my corrections → Report on GitHub** to send everything you changed at once.
+3. Confirmed values go into [`js/corrections.js`](js/corrections.js) and then show up as **green** for every player, with a count of how many players confirmed them.
+
+Nothing is sent anywhere until you press the GitHub link. You can also add lines to `js/corrections.js` yourself with a pull request.
+
+---
+
 ## Good to know (limits)
 
 - **Black Matter = Journey number** is confirmed for the Journeys I could check. If your game shows more, use *Bonus BM*.
@@ -124,4 +136,4 @@ Supernova requirements, Supernova Essence perks, the Big Bang 1 preview (keep / 
 Fan-made, **not affiliated with the game or its developer**. Data comes from the community wiki (gic.game-vault.net), Steam community posts, and the author's own game. Artwork here is original; icons are emoji. Fonts: Press Start 2P and Pixelify Sans (Google Fonts, SIL OFL).
 
 ## For developers
-Plain HTML/CSS/JS, no build step: `index.html`, `css/style.css`, `js/data.js` (game data), `js/app.js` (logic), `assets/`. Open `index.html` directly or serve the folder with any static host.
+Plain HTML/CSS/JS, no build step: `index.html`, `css/style.css`, `js/data.js` (wiki game data), `js/corrections.js` (player-confirmed values, the file to improve), `js/app.js` (logic), `assets/`. Open `index.html` directly or serve the folder with any static host.

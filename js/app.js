@@ -10,8 +10,8 @@ const kk=(id,f,bb,s)=>`${id}|${f}|${bb}|${s}`;
 function rule(u,f,sn){if(f==="c"){let c=u.c;for(const[s,v]of(u.a||[]))if(sn>=s)c=v;return c}let b=u.bh??null;for(const[s,h]of(u.ur||[]))if(sn>=s)b=h;return b}
 function val(u,f,bb,sn){
  const ex=kk(u.id,f,bb,sn);if(S.ov[ex]!==undefined)return{v:S.ov[ex],s:"mine"};
- if(f==="bh"){for(let s=sn;s>=0;s--){const k=kk(u.id,f,bb,s);if(S.ov[k]!==undefined)return{v:S.ov[k],s:s===sn?"mine":"mine"};if(SEED[k]!==undefined)return{v:SEED[k],s:"game"}}}
- else if(SEED[ex]!==undefined)return{v:SEED[ex],s:"game"};
+ if(f==="bh"){for(let s=sn;s>=0;s--){const k=kk(u.id,f,bb,s);if(S.ov[k]!==undefined)return{v:S.ov[k],s:s===sn?"mine":"mine"};if(SEED[k]!==undefined)return{v:SEED[k],s:"player",n:SEEDN[k]}}}
+ else if(SEED[ex]!==undefined)return{v:SEED[ex],s:"player",n:SEEDN[ex]};
  return{v:rule(u,f,sn),s:bb>0?"guess":"wiki"};}
 const isPerm=u=>!!u.perm&&S.sn>=u.perm;
 const costOf=u=>isPerm(u)?0:val(u,"c",S.bb,S.sn).v;
@@ -32,6 +32,12 @@ function plan(){
  return{ids,src:"my guess (no build saved)"}}
 function stage(){return S.bb?7:S.sn>=6||S.bh>=40?6:S.sn?5:S.bh>=11?4:S.bh>=9?3:S.bh>=4?2:S.bh>=1?1:0}
 function save(){localStorage.setItem(KEY,JSON.stringify(S));fileWrite()}
+const REPO="petandk/GICguide";
+const srcTitle=r=>r.s==="player"?`confirmed by ${r.n} player${r.n>1?"s":""}`:r.s==="mine"?"edited by you":r.s==="guess"?"unverified guess":"from the wiki";
+const issueUrl=(title,body)=>`https://github.com/${REPO}/issues/new?labels=correction&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+const corrLine=(id,f,bb,sn,v)=>`{id:"${id}",f:"${f}",bb:${bb},sn:${sn},v:${v},n:1},`;
+const myCorrections=()=>Object.entries(S.ov).map(([k,v])=>{const[id,f,bb,sn]=k.split("|");return corrLine(id,f,+bb,+sn,v)});
+const issueBody=lines=>"Where I saw it (game version / what the shop showed):\n\n```js\n"+lines.join("\n")+"\n```\n";
 // ===== RENDER =====
 function render(){
  for(const k of["bb","sn","bh","bonus"])$(k).value=S[k];$("hide").checked=S.hide;$("bmv").textContent=budget();$("jt").textContent="BLACK HOLE JOURNEY #"+S.bh;$("jsub").textContent="Supernova "+S.sn+" · Big Bang "+S.bb+" · "+budget()+" Black Matter";
@@ -44,7 +50,7 @@ function render(){
   const cls=["tile",pm?"perm":own?"owned":"",lr?"locked":"",inPlan.has(u.id)&&!own&&!pm?"inplan":"",u.id===nextId?"next":"",u.id===nextId&&costOf(u)>left?"cant":""].join(" ");
   return`<div class="${cls}" data-id="${u.id}" data-cat="${"rggm"[ix%4]}">${u.id===nextId?`<span class="nx">${costOf(u)>left?"NEED "+(costOf(u)-left)+" MORE BM":"▶ BUY NEXT"}</span>`:""}${inPlan.has(u.id)?`<span class="ord">${inPlan.get(u.id)}</span>`:""}
   <div class="ic">${lr?"🔒":u.ic}</div><div class="tx"><b>${u.n}</b><span class="e">${lr?lr:pm?"Permanent – free":u.e}</span>${u.x&&!lr||u.x&&lr&&S.sn>=(u.sn||0)?`<label class="e" style="flex-direction:row;gap:4px"><input type="checkbox" data-x="${u.id}" ${S.extra[u.id]?"checked":""}>${u.x}</label>`:""}</div>
-  <div class="cost ${pm?"mine":cv.s}" title="cost source: ${cv.s}">${pm?"0":cv.v}</div><button class="ed" data-ed="${u.id}" title="edit cost/unlock">✎</button></div>`}).join("");
+  <div class="cost ${pm?"mine":cv.s}" title="${srcTitle(cv)}">${pm?"0":cv.v}</div><button class="ed" data-ed="${u.id}" title="edit cost/unlock">✎</button></div>`}).join("");
  // next box
  const nu=BY[nextId];$("nextBox").innerHTML=nu?`<div style="font-size:18px">${nu.ic} <b>${nu.n}</b></div><div class="mut">${nu.e}</div><div style="margin-top:6px">Cost <b style="color:var(--gold)">${costOf(nu)} BM</b> · you have <b>${left}</b> free${costOf(nu)>left?` <span style="color:var(--bad)">– not enough</span>`:""}</div>`:`<div class="mut">${P.ids.length?"Plan complete (or nothing unlocked yet).":"No plan yet – tick upgrades and save as your build."}</div>`;
  // plan list
@@ -61,7 +67,7 @@ function render(){
 function renderCosts(){
  const bb=+$("cbb").value||0;const cm=$("csn").value;const cols=cm==="all"?[...Array(8).keys()]:cm==="cur"?[S.sn]:[+cm];
  const rel=u=>$("callrows").checked||unlocked(u)||plan().ids.includes(u.id)||(u.sn||0)<=S.sn+1;
- const cell=(u,f,sn)=>{const r=val(u,f,bb,sn);return`<input type="number" min="0" class="${r.s}" data-c="${u.id}|${f}|${bb}|${sn}" value="${r.v??""}" placeholder="${f==="bh"?"?":""}" title="${r.s}">`};
+ const cell=(u,f,sn)=>{const r=val(u,f,bb,sn);return`<input type="number" min="0" class="${r.s}" data-c="${u.id}|${f}|${bb}|${sn}" value="${r.v??""}" placeholder="${f==="bh"?"?":""}" title="${srcTitle(r)}">`};
  $("ctab").innerHTML=`<tr><th>Upgrade</th>${cols.map(s=>`<th>SN ${s}</th>`).join("")}</tr>`+U.filter(rel).map(u=>`<tr><td>${u.ic} ${u.n}${u.perm?`<div class="mut">free from SN${u.perm}</div>`:""}</td>${cols.map(s=>`<td><div class="cell ${s===S.sn&&bb===S.bb?"cur":""}">${cell(u,"c",s)}<span class="mut">BM</span>${cell(u,"bh",s)}<span class="mut">J</span></div></td>`).join("")}</tr>`).join("");
 }
 function renderBuilds(){
@@ -90,7 +96,8 @@ $("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").o
 $("ctab").onchange=e=>{const d=e.target.dataset.c;if(!d)return;const[id,f,bb,sn]=d.split("|"),k=kk(id,f,+bb,+sn);if(e.target.value==="")delete S.ov[k];else S.ov[k]=+e.target.value;save();render()};
 document.addEventListener("click",e=>{const d=e.target.dataset;if(d.del){delete S.mine[d.del];save();render()}if(d.g){const[j,i]=d.g.split("|");S.mine[`0|0|${j}`]=[...B[j][i][1]];save();render()}});
 function edit(id){const u=BY[id],c=val(u,"c",S.bb,S.sn),b=val(u,"bh",S.bb,S.sn);$("dt").textContent=`${u.ic} ${u.n}`;
- $("db").innerHTML=`<p class="mut">Values for Big Bang ${S.bb}, Supernova ${S.sn}. Copy what your game shows.</p><label>BM cost<input type="number" id="ec" value="${c.v}"></label><label style="margin-top:8px">Journey needed (blank = unknown)<input type="number" id="eb" value="${b.v??""}"></label>`;
+ $("db").innerHTML=`<p class="mut">Values for Big Bang ${S.bb}, Supernova ${S.sn}. Copy what your game shows.</p><label>BM cost<input type="number" id="ec" value="${c.v}"></label><label style="margin-top:8px">Journey needed (blank = unknown)<input type="number" id="eb" value="${b.v??""}"></label><p style="margin:10px 0 0"><a id="eshare" target="_blank" rel="noopener">Share this value on GitHub</a><br><span class="mut">Opens a pre-filled issue so other players get the fix too.</span></p>`;
+ const upd=()=>{const ls=[corrLine(id,"c",S.bb,S.sn,+$("ec").value)];if($("eb").value!=="")ls.push(corrLine(id,"bh",S.bb,S.sn,+$("eb").value));$("eshare").href=issueUrl(`Correction: ${u.n} (Big Bang ${S.bb}, Supernova ${S.sn})`,issueBody(ls))};$("ec").oninput=$("eb").oninput=upd;upd();
  $("dlg").dataset.id=id;$("dlg").showModal()}
 $("dlg").onclose=()=>{const id=$("dlg").dataset.id,r=$("dlg").returnValue;if(r==="ok"){S.ov[kk(id,"c",S.bb,S.sn)]=+$("ec").value;const eb=$("eb").value;if(eb==="")delete S.ov[kk(id,"bh",S.bb,S.sn)];else S.ov[kk(id,"bh",S.bb,S.sn)]=+eb}
  else if(r==="reset"){delete S.ov[kk(id,"c",S.bb,S.sn)];delete S.ov[kk(id,"bh",S.bb,S.sn)]}else return;save();render()};
@@ -106,5 +113,7 @@ $("fSave").onclick=async()=>{try{fh=await showSaveFilePicker({suggestedName:"gic
 $("fOpen").onclick=async()=>{try{[fh]=await showOpenFilePicker({types:[{accept:{"application/json":[".json"]}}]});await idb("put","fh",fh);S=Object.assign(defS(),JSON.parse(await(await fh.getFile()).text()));localStorage.setItem(KEY,JSON.stringify(S));stat("Opened "+fh.name);render()}catch{}};
 $("fRe").onclick=async()=>{if(await fh.requestPermission({mode:"readwrite"})==="granted"){$("fRe").style.display="none";save()}};
 $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="gic-data.json";a.click()};
+$("exC").onclick=()=>{const ls=myCorrections();$("exCt").style.display="block";$("exCt").value=ls.length?ls.join("\n"):"// You have not edited any value yet.";const url=issueUrl("Corrections from my game",issueBody(ls.length?ls:["// (paste your lines here)"]));$("exCi").href=url.length>7000?issueUrl("Corrections from my game","Pasted from my clipboard (too long for the link):\n\n"):url;$("exCi").style.display=ls.length?"inline-block":"none";if(url.length>7000&&navigator.clipboard)navigator.clipboard.writeText(ls.join("\n")).catch(()=>{});$("exCc").style.display=ls.length?"inline-block":"none"};
+$("exCc").onclick=()=>{$("exCt").select();navigator.clipboard?.writeText($("exCt").value)};
 $("imp").onclick=()=>$("impf").click();$("impf").onchange=async e=>{try{S=Object.assign(defS(),JSON.parse(await e.target.files[0].text()));save();render()}catch{alert("Invalid file")}};
 render();initFile();
