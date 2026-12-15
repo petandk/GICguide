@@ -38,11 +38,11 @@ function render(){
  const P=plan(),inPlan=new Map(P.ids.map((id,i)=>[id,i+1]));
  let nextId=null;for(const id of P.ids){const u=BY[id];if(u&&!isOwned(u)&&unlocked(u)){nextId=id;break}}
  const left=budget()-spent();
- $("grid").innerHTML=U.map(u=>{
+ $("grid").innerHTML=U.map((u,ix)=>{
   const lr=lockReason(u),own=S.own.includes(u.id),pm=isPerm(u),cv=val(u,"c",S.bb,S.sn);
   if(lr&&S.hide)return`<div></div>`;
   const cls=["tile",pm?"perm":own?"owned":"",lr?"locked":"",inPlan.has(u.id)&&!own&&!pm?"inplan":"",u.id===nextId?"next":"",u.id===nextId&&costOf(u)>left?"cant":""].join(" ");
-  return`<div class="${cls}" data-id="${u.id}">${u.id===nextId?`<span class="nx">${costOf(u)>left?"NEED "+(costOf(u)-left)+" MORE BM":"▶ BUY NEXT"}</span>`:""}${inPlan.has(u.id)?`<span class="ord">${inPlan.get(u.id)}</span>`:""}
+  return`<div class="${cls}" data-id="${u.id}" data-cat="${"rggm"[ix%4]}">${u.id===nextId?`<span class="nx">${costOf(u)>left?"NEED "+(costOf(u)-left)+" MORE BM":"▶ BUY NEXT"}</span>`:""}${inPlan.has(u.id)?`<span class="ord">${inPlan.get(u.id)}</span>`:""}
   <div class="ic">${lr?"🔒":u.ic}</div><div class="tx"><b>${u.n}</b><span class="e">${lr?lr:pm?"Permanent – free":u.e}</span>${u.x&&!lr||u.x&&lr&&S.sn>=(u.sn||0)?`<label class="e" style="flex-direction:row;gap:4px"><input type="checkbox" data-x="${u.id}" ${S.extra[u.id]?"checked":""}>${u.x}</label>`:""}</div>
   <div class="cost ${pm?"mine":cv.s}" title="cost source: ${cv.s}">${pm?"0":cv.v}</div><button class="ed" data-ed="${u.id}" title="edit cost/unlock">✎</button></div>`}).join("");
  // next box
@@ -59,7 +59,7 @@ function render(){
  renderCosts();renderBuilds();renderRef();
 }
 function renderCosts(){
- const bb=+$("cbb").value||0;const cols=[...Array(8).keys()];
+ const bb=+$("cbb").value||0;const cm=$("csn").value;const cols=cm==="all"?[...Array(8).keys()]:cm==="cur"?[S.sn]:[+cm];
  const rel=u=>$("callrows").checked||unlocked(u)||plan().ids.includes(u.id)||(u.sn||0)<=S.sn+1;
  const cell=(u,f,sn)=>{const r=val(u,f,bb,sn);return`<input type="number" min="0" class="${r.s}" data-c="${u.id}|${f}|${bb}|${sn}" value="${r.v??""}" placeholder="${f==="bh"?"?":""}" title="${r.s}">`};
  $("ctab").innerHTML=`<tr><th>Upgrade</th>${cols.map(s=>`<th>SN ${s}</th>`).join("")}</tr>`+U.filter(rel).map(u=>`<tr><td>${u.ic} ${u.n}${u.perm?`<div class="mut">free from SN${u.perm}</div>`:""}</td>${cols.map(s=>`<td><div class="cell ${s===S.sn&&bb===S.bb?"cur":""}">${cell(u,"c",s)}<span class="mut">BM</span>${cell(u,"bh",s)}<span class="mut">J</span></div></td>`).join("")}</tr>`).join("");
@@ -86,7 +86,7 @@ $("apply").onclick=()=>{S.own=[];let sp=0;for(const id of plan().ids){const u=BY
 $("clear").onclick=()=>{S.own=[];save();render()};
 $("nextJ").onclick=()=>{S.bh++;S.own=[];save();render()};
 $("saveMine").onclick=()=>{if(!S.own.length){alert("Tick what you bought first (in order).");return}S.mine[`${S.bb}|${S.sn}|${S.bh}`]=[...S.own];save();render()};
-$("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").onchange=renderCosts;$("callrows").onchange=renderCosts;
+$("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").onchange=renderCosts;$("csn").innerHTML='<option value="cur">current SN</option><option value="all">all SN (wide)</option>'+[0,1,2,3,4,5,6,7].map(i=>`<option value="${i}">SN ${i}</option>`).join("");$("csn").value=innerWidth<1100?"cur":"all";$("csn").onchange=renderCosts;$("callrows").onchange=renderCosts;
 $("ctab").onchange=e=>{const d=e.target.dataset.c;if(!d)return;const[id,f,bb,sn]=d.split("|"),k=kk(id,f,+bb,+sn);if(e.target.value==="")delete S.ov[k];else S.ov[k]=+e.target.value;save();render()};
 document.addEventListener("click",e=>{const d=e.target.dataset;if(d.del){delete S.mine[d.del];save();render()}if(d.g){const[j,i]=d.g.split("|");S.mine[`0|0|${j}`]=[...B[j][i][1]];save();render()}});
 function edit(id){const u=BY[id],c=val(u,"c",S.bb,S.sn),b=val(u,"bh",S.bb,S.sn);$("dt").textContent=`${u.ic} ${u.n}`;

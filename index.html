@@ -20,7 +20,7 @@
 <main>
 <section class="view on" id="v-shop"><div class="shop">
  <div><div class="journey"><div class="px" id="jt"></div><div class="mut" id="jsub"></div></div><div class="colh"><span>Resources QoL</span><span>General QoL</span><span>Multipliers</span></div><div id="grid"></div>
- <div class="mut" style="margin-top:8px">Click a tile = mark bought (order matters: it becomes your build order). ✎ edits that tile's cost/unlock. Border colour on the cost circle: <b style="color:var(--ok)">green</b> seen in your game · <b style="color:var(--gold)">gold</b> edited by you · blue wiki · dashed unverified guess.</div></div>
+ <div class="catkey"><i style="color:var(--ok)">■ Resources</i><i style="color:#7c9cff">■ General</i><i style="color:var(--mag)">■ Multipliers</i></div><div class="mut" style="margin-top:8px">Click a tile = mark bought (order matters: it becomes your build order). ✎ edits that tile's cost/unlock. Border colour on the cost circle: <b style="color:var(--ok)">green</b> seen in your game · <b style="color:var(--gold)">gold</b> edited by you · blue wiki · dashed unverified guess.</div></div>
  <div class="side">
   <div><h2>Next to buy</h2><div id="nextBox"></div></div>
   <div class="plan"><h2>Plan for this run <span class="pill" id="planSrc"></span></h2><div class="bar"><i id="bar"></i></div><div class="mut" id="budget"></div><ol id="plan" style="margin-top:8px"></ol>
@@ -29,7 +29,7 @@
   <div><h2>Goals</h2><div id="goals"></div></div>
  </div></div></section>
 <section class="view" id="v-costs"><div class="panel"><div class="row"><b>Costs &amp; unlock levels</b>
- <label>Big Bang #<select id="cbb"></select></label><label style="flex-direction:row;align-items:center;gap:5px"><input type="checkbox" id="callrows">show all upgrades</label></div>
+ <label>Big Bang #<select id="cbb"></select></label><label>Supernova column<select id="csn" style="width:auto"></select></label><label style="flex-direction:row;align-items:center;gap:5px"><input type="checkbox" id="callrows">show all upgrades</label></div>
  <p class="mut">Each cell = <b>BM cost</b> · <b>Journey needed</b> at that Supernova count. Type to correct it; clear a cell to go back to the wiki value. Unlock levels carry forward to later Supernovas until you set a new one (they only ever get lower in what I've seen). Costs don't carry – set each SN. Only rows that matter for you are shown unless you tick the box.</p>
  <div class="legend mut"><span style="color:var(--ok)">■ seen in game</span><span style="color:var(--gold)">■ edited by you</span><span>■ wiki</span><span>┄ unverified guess (Big Bang ≥1)</span><span style="background:#1a2250;padding:0 6px;border-radius:4px">current SN</span></div>
  <div style="overflow:auto"><table id="ctab"></table></div></div></section>
