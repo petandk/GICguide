@@ -79,14 +79,14 @@ $("grid").onclick=e=>{
  const ed=e.target.closest("[data-ed]");if(ed){edit(ed.dataset.ed);return}
  const t=e.target.closest(".tile");if(!t)return;const u=BY[t.dataset.id];if(isPerm(u)||lockReason(u))return;
  const i=S.own.indexOf(u.id);i>=0?S.own.splice(i,1):S.own.push(u.id);save();render()};
-for(const k of["bb","sn","bh","bonus"])$(k).onchange=e=>{S[k]=Math.max(k==="bh"?1:0,+e.target.value||0);save();render()};
+for(const k of["bb","sn","bh","bonus"])$(k).onchange=e=>{S[k]=Math.max(k==="bh"?1:0,+e.target.value||0);if(k==="bb")$("cbb").value=S.bb;save();render()};
 $("hide").onchange=e=>{S.hide=e.target.checked;save();render()};
 $("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target))};
 $("apply").onclick=()=>{S.own=[];let sp=0;for(const id of plan().ids){const u=BY[id];if(!u||isPerm(u)||lockReason(u))continue;const c=costOf(u);if(sp+c<=budget()){S.own.push(id);sp+=c}}save();render()};
 $("clear").onclick=()=>{S.own=[];save();render()};
 $("nextJ").onclick=()=>{S.bh++;S.own=[];save();render()};
 $("saveMine").onclick=()=>{if(!S.own.length){alert("Tick what you bought first (in order).");return}S.mine[`${S.bb}|${S.sn}|${S.bh}`]=[...S.own];save();render()};
-$("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").onchange=renderCosts;$("csn").innerHTML='<option value="cur">current SN</option><option value="all">all SN (wide)</option>'+[0,1,2,3,4,5,6,7].map(i=>`<option value="${i}">SN ${i}</option>`).join("");$("csn").value=innerWidth<1100?"cur":"all";$("csn").onchange=renderCosts;$("callrows").onchange=renderCosts;
+$("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").onchange=renderCosts;$("csn").innerHTML='<option value="cur">current SN</option><option value="all">all SN (wide)</option>'+[0,1,2,3,4,5,6,7].map(i=>`<option value="${i}">SN ${i}</option>`).join("");$("cbb").value=S.bb;$("csn").value=innerWidth<1100?"cur":"all";$("csn").onchange=renderCosts;$("callrows").onchange=renderCosts;
 $("ctab").onchange=e=>{const d=e.target.dataset.c;if(!d)return;const[id,f,bb,sn]=d.split("|"),k=kk(id,f,+bb,+sn);if(e.target.value==="")delete S.ov[k];else S.ov[k]=+e.target.value;save();render()};
 document.addEventListener("click",e=>{const d=e.target.dataset;if(d.del){delete S.mine[d.del];save();render()}if(d.g){const[j,i]=d.g.split("|");S.mine[`0|0|${j}`]=[...B[j][i][1]];save();render()}});
 function edit(id){const u=BY[id],c=val(u,"c",S.bb,S.sn),b=val(u,"bh",S.bb,S.sn);$("dt").textContent=`${u.ic} ${u.n}`;

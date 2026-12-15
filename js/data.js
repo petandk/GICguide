@@ -40,10 +40,10 @@ const U=[
 {id:"hell",n:"x2 Time-in-Hell",ic:"🔥",e:"Doubles Time-in-Hell multipliers",c:8,bh:60,sn:7,t:2},
 ];
 const BY=Object.fromEntries(U.map(u=>[u.id,u]));
-// seen in the user's game: SN3, Journey 8 (screenshots) – costs, and unlock <=8 for three tiles
+// seen in the user's game: Big Bang 1, Supernova 3, Journey 8 (screenshots) – costs, and unlock <=8 for three tiles
 const SEED={};
-for(const [id,c] of Object.entries({fCit:1,keepPris:1,fastCit:1,keepLvl:1,areaSkip:1,quad:3,orbs:1,fPris:1,skips:2,fGarb:1,dmgHp:1,jpe:1,pcg:1,mmr:1,autoMine:1,hyperG:1,safe:1,shields:1,rare:2,laser:1,fEn:1}))SEED[`${id}|c|0|3`]=c;
-SEED["pcg|bh|0|3"]=8;SEED["safe|bh|0|3"]=8;SEED["shields|bh|0|3"]=8;SEED["laser|bh|0|3"]=8;
+for(const [id,c] of Object.entries({fCit:1,keepPris:1,fastCit:1,keepLvl:1,areaSkip:1,quad:3,orbs:1,fPris:1,skips:2,fGarb:1,dmgHp:1,jpe:1,pcg:1,mmr:1,autoMine:1,hyperG:1,safe:1,shields:1,rare:2,laser:1,fEn:1}))SEED[`${id}|c|1|3`]=c;
+SEED["pcg|bh|1|3"]=8;SEED["shields|bh|1|3"]=8;SEED["laser|bh|1|3"]=8;
 SEED["safe|bh|1|0"]=1; // Big Bang 1 preview: "Safe Mode available at BH #1"
 const B={1:[["Only option",["fJunk"]]],2:[["Best",["keepPris"]]],3:[["Best",["keepPris","fJunk"]]],
 4:[["Author's favourite",["keepPris","fJunk","keepLvl"]],["Top players: more prisoners",["quad","fJunk"]]],5:[["Best",["keepPris","quad"]]],6:[["Best",["keepPris","quad","fJunk"]]],

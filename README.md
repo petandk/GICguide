@@ -113,7 +113,7 @@ Supernova requirements, Supernova Essence perks, the Big Bang 1 preview (keep / 
 ## Good to know (limits)
 
 - **Black Matter = Journey number** is confirmed for the Journeys I could check. If your game shows more, use *Bonus BM*.
-- **After Supernovas, many unlock levels drop** below what the wiki says. Where I saw your game, I used it. If a tile is locked in the app but open in your game (or the other way round), fix it with ✎.
+- **Your game's unlock levels can be lower than the wiki's.** In Big Bang 1, Supernova 3, Journey 8 several upgrades were already open that the wiki says need a higher Journey (for example *x2 Prisoners/Citizens/Garbage*, *Decrease Enemy Shields*, *Electric Lasers*). Those are recorded for **Big Bang 1 / Supernova 3**. Everywhere else the app uses the wiki, so if a tile is locked in the app but open in your game (or the other way round), fix it with ✎ in the Costs form. Your fix then carries forward to later Supernovas.
 - **Big Bang prices and unlocks are unknown** (only "Safe Mode at Journey 1" is confirmed). Fill them in as you see them.
 - **Journey 11 and later:** there is no public guide, so the suggested order is a guess. Save your own builds.
 - **Area Skip** and **Extra Orbs** have no known unlock Journey.
