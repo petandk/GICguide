@@ -101,11 +101,12 @@ function travelSummary(){const K=travelKept();
  $("tkeep").style.opacity=document.querySelector('#tdlg input[name=tm]:checked').value==="some"?1:.4}
 function openTravel(){TV=travelInfo();
  const keepIn=TV.owned.filter(i=>TV.target.includes(i)),drop=TV.owned.filter(i=>!TV.target.includes(i));
+ const nm=id=>`<b>${BY[id].ic} ${BY[id].n}</b>`,list=ids=>ids.map(nm).join(", ");
  let rec,mode;
  if(!TV.owned.length){rec="You have nothing bought, so there is nothing to keep. Just buy the plan.";mode="none"}
- else if(!drop.length){rec="Everything you own is also in the plan for the next Journey, so keep all of it.";mode="all"}
- else if(!keepIn.length){rec="None of what you own is in the plan for the next Journey, so start fresh.";mode="none"}
- else{rec=`Keep ${keepIn.length}, drop ${drop.length} that the next plan doesn't use (selected below).`;mode="some"}
+ else if(!drop.length){rec=`Everything you own is also in the plan for the next Journey, so keep all of it: ${list(TV.owned)}.`;mode="all"}
+ else if(!keepIn.length){rec=`None of what you own (${list(TV.owned)}) is in the plan for the next Journey, so start fresh.`;mode="none"}
+ else{rec=`Keep only ${list(keepIn)}, and drop ${list(drop)} because the next plan doesn't use ${drop.length>1?"them":"it"}.`;mode="some"}
  $("tt").textContent=`Travel to Journey ${TV.nb}`;
  $("tb").innerHTML=`<p class="mut">Black Matter ${budget()} → ${TV.budget}. Plan used: ${TV.src}.</p><p><b>Suggestion:</b> ${rec}</p>
   <label class="rad"><input type="radio" name="tm" value="all" ${mode==="all"?"checked":""}> Keep all my upgrades</label>
