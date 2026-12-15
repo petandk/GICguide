@@ -29,7 +29,7 @@ main{padding:14px 18px 40px;max-width:1500px;margin:auto}.view{display:none}.vie
 /* journey banner (like the in-game magenta box) */
 .journey{margin:0 auto 12px;max-width:min(520px,100%);text-align:center;padding:10px 14px;background:linear-gradient(180deg,#8a0f78,var(--mag-d));border:3px solid #d46bc6;box-shadow:0 0 0 3px #000,0 0 24px #a3128f88}
 .journey .px{font-size:13px;text-shadow:2px 2px 0 #000}.journey .mut{color:#f1c6ea;margin-top:6px}
-.colh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px;text-align:center}.colh span{font:10px var(--px);color:var(--gold);text-shadow:2px 2px 0 #000;padding:7px 0;background:var(--gold-dd);border:2px solid var(--gold-d)}.colh span:nth-child(2){grid-column:span 2}
+.colh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 13px;margin-bottom:8px;text-align:center}.colh span{font:10px var(--px);color:var(--gold);text-shadow:2px 2px 0 #000;padding:7px 0;background:var(--gold-dd);border:2px solid var(--gold-d)}.colh span:nth-child(2){grid-column:span 2}
 #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:10px;background:#1c1a02aa;border:3px solid var(--gold-d);box-shadow:inset 0 0 0 2px #000,0 0 0 2px #000}
 .tile{min-width:0;overflow-wrap:anywhere;position:relative;display:flex;gap:9px;align-items:center;min-height:70px;padding:8px;cursor:pointer;
  background:linear-gradient(180deg,var(--royal),var(--royal-d));border:2px solid #000;box-shadow:inset 0 0 0 2px #3c49d8,0 3px 0 #000;transition:transform .08s}
