@@ -1,0 +1,110 @@
+// App logic: state, cost/unlock resolution, plan, rendering, events, saving.
+// ===== STATE =====
+const KEY="gic-bm-planner-v3";
+const defS=()=>({bb:0,sn:0,bh:1,bonus:0,own:[],ov:{},extra:{},mine:{},hide:false,ly:""});
+let S=Object.assign(defS(),JSON.parse(localStorage.getItem(KEY)||"{}"));
+{const h=new URLSearchParams(location.hash.slice(1));for(const k of["bb","sn","bh","bonus"])if(h.has(k))S[k]=+h.get(k)}
+const $=id=>document.getElementById(id);
+// ===== RESOLUTION =====
+const kk=(id,f,bb,s)=>`${id}|${f}|${bb}|${s}`;
+function rule(u,f,sn){if(f==="c"){let c=u.c;for(const[s,v]of(u.a||[]))if(sn>=s)c=v;return c}let b=u.bh??null;for(const[s,h]of(u.ur||[]))if(sn>=s)b=h;return b}
+function val(u,f,bb,sn){
+ const ex=kk(u.id,f,bb,sn);if(S.ov[ex]!==undefined)return{v:S.ov[ex],s:"mine"};
+ if(f==="bh"){for(let s=sn;s>=0;s--){const k=kk(u.id,f,bb,s);if(S.ov[k]!==undefined)return{v:S.ov[k],s:s===sn?"mine":"mine"};if(SEED[k]!==undefined)return{v:SEED[k],s:"game"}}}
+ else if(SEED[ex]!==undefined)return{v:SEED[ex],s:"game"};
+ return{v:rule(u,f,sn),s:bb>0?"guess":"wiki"};}
+const isPerm=u=>!!u.perm&&S.sn>=u.perm;
+const costOf=u=>isPerm(u)?0:val(u,"c",S.bb,S.sn).v;
+function lockReason(u){
+ if(isPerm(u))return null;
+ if(S.sn<(u.sn||0))return`Reach Supernova Collapse #${u.sn}`;
+ if(S.bb<(u.bb||0))return`Needs Big Bang #${u.bb}`;
+ const b=val(u,"bh",S.bb,S.sn).v;if(b!==null&&S.bh<b)return`${b-S.bh} more Black Hole Travel${b-S.bh>1?"s":""} (Journey ${b})`;
+ if(u.x&&!S.extra[u.id])return u.x+" (tick when done)";return null}
+const unlocked=u=>!lockReason(u);
+const isOwned=u=>isPerm(u)||S.own.includes(u.id);
+const budget=()=>S.bh+S.bonus;
+const spent=()=>S.own.map(i=>BY[i]).filter(u=>u&&!isPerm(u)).reduce((a,u)=>a+costOf(u),0);
+function plan(){
+ for(let b=S.bh;b>=1;b--){const m=S.mine[`${S.bb}|${S.sn}|${b}`];if(m)return{ids:m,src:b===S.bh?"your build":`your build (Journey ${b})`}}
+ if(!S.bb&&!S.sn&&B[S.bh])return{ids:B[S.bh][0][1],src:"wiki guide: "+B[S.bh][0][0]};
+ const ids=U.filter(u=>!isPerm(u)&&unlocked(u)).sort((a,b)=>b.t-a.t||costOf(a)-costOf(b)).map(u=>u.id);
+ return{ids,src:"my guess (no build saved)"}}
+function stage(){return S.bb?7:S.sn>=6||S.bh>=40?6:S.sn?5:S.bh>=11?4:S.bh>=9?3:S.bh>=4?2:S.bh>=1?1:0}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));fileWrite()}
+// ===== RENDER =====
+function render(){
+ for(const k of["bb","sn","bh","bonus"])$(k).value=S[k];$("hide").checked=S.hide;$("bmv").textContent=budget();$("jt").textContent="BLACK HOLE JOURNEY #"+S.bh;$("jsub").textContent="Supernova "+S.sn+" · Big Bang "+S.bb+" · "+budget()+" Black Matter";
+ const P=plan(),inPlan=new Map(P.ids.map((id,i)=>[id,i+1]));
+ let nextId=null;for(const id of P.ids){const u=BY[id];if(u&&!isOwned(u)&&unlocked(u)){nextId=id;break}}
+ const left=budget()-spent();
+ $("grid").innerHTML=U.map(u=>{
+  const lr=lockReason(u),own=S.own.includes(u.id),pm=isPerm(u),cv=val(u,"c",S.bb,S.sn);
+  if(lr&&S.hide)return`<div></div>`;
+  const cls=["tile",pm?"perm":own?"owned":"",lr?"locked":"",inPlan.has(u.id)&&!own&&!pm?"inplan":"",u.id===nextId?"next":"",u.id===nextId&&costOf(u)>left?"cant":""].join(" ");
+  return`<div class="${cls}" data-id="${u.id}">${u.id===nextId?`<span class="nx">${costOf(u)>left?"NEED "+(costOf(u)-left)+" MORE BM":"▶ BUY NEXT"}</span>`:""}${inPlan.has(u.id)?`<span class="ord">${inPlan.get(u.id)}</span>`:""}
+  <div class="ic">${lr?"🔒":u.ic}</div><div class="tx"><b>${u.n}</b><span class="e">${lr?lr:pm?"Permanent – free":u.e}</span>${u.x&&!lr||u.x&&lr&&S.sn>=(u.sn||0)?`<label class="e" style="flex-direction:row;gap:4px"><input type="checkbox" data-x="${u.id}" ${S.extra[u.id]?"checked":""}>${u.x}</label>`:""}</div>
+  <div class="cost ${pm?"mine":cv.s}" title="cost source: ${cv.s}">${pm?"0":cv.v}</div><button class="ed" data-ed="${u.id}" title="edit cost/unlock">✎</button></div>`}).join("");
+ // next box
+ const nu=BY[nextId];$("nextBox").innerHTML=nu?`<div style="font-size:18px">${nu.ic} <b>${nu.n}</b></div><div class="mut">${nu.e}</div><div style="margin-top:6px">Cost <b style="color:var(--gold)">${costOf(nu)} BM</b> · you have <b>${left}</b> free${costOf(nu)>left?` <span style="color:var(--bad)">– not enough</span>`:""}</div>`:`<div class="mut">${P.ids.length?"Plan complete (or nothing unlocked yet).":"No plan yet – tick upgrades and save as your build."}</div>`;
+ // plan list
+ let run=0;$("plan").innerHTML=P.ids.map(id=>{const u=BY[id];if(!u)return"";const own=isOwned(u),lr=lockReason(u),c=costOf(u);if(!own&&!lr)run+=c;else if(own&&!isPerm(u))run+=c;
+  const cl=own?"done":lr?"lock":run>budget()?"over":"";return`<li class="${cl}">${u.ic} ${u.n} <span class="mut">${isPerm(u)?"free":c+" BM"}${lr?" · locked":""}${!own&&!lr&&run>budget()?" · over budget":""}</span></li>`}).join("")||"<li class='mut'>empty</li>";
+ $("planSrc").textContent=P.src;const sp=spent();$("bar").style.width=Math.min(100,budget()?sp/budget()*100:0)+"%";$("bar").className=sp>budget()?"over":"";
+ $("budget").textContent=`Bought ${sp} of ${budget()} BM · ${budget()-sp} left${sp>budget()?" (OVER BUDGET)":""}`;
+ const st=TIPS[stage()];$("tips").innerHTML=`<b>${st[0]}</b><ul class="mut" style="margin-top:6px">${st[1].map(t=>`<li>${t}</li>`).join("")}</ul>`;
+ const sr=SNREQ[S.sn];$("goals").innerHTML=`<div>Supernova #${S.sn+1}: <b>${sr||"?"}</b> Black Holes ${S.sn<6?`<span class="mut">(you're at ${S.bh})</span>`:""}</div>
+  <div style="margin-top:6px">Light Years for this Journey: <input type="text" id="ly" style="width:120px" placeholder="from game" value="${S.ly||""}"> <span class="mut">${!S.sn&&!S.bb&&LY[S.bh-1]?"wiki: "+LY[S.bh-1]:"wiki table is for SN0 only"}</span></div>`;
+ $("ly").onchange=e=>{S.ly=e.target.value;save()};
+ renderCosts();renderBuilds();renderRef();
+}
+function renderCosts(){
+ const bb=+$("cbb").value||0;const cols=[...Array(8).keys()];
+ const rel=u=>$("callrows").checked||unlocked(u)||plan().ids.includes(u.id)||(u.sn||0)<=S.sn+1;
+ const cell=(u,f,sn)=>{const r=val(u,f,bb,sn);return`<input type="number" min="0" class="${r.s}" data-c="${u.id}|${f}|${bb}|${sn}" value="${r.v??""}" placeholder="${f==="bh"?"?":""}" title="${r.s}">`};
+ $("ctab").innerHTML=`<tr><th>Upgrade</th>${cols.map(s=>`<th>SN ${s}</th>`).join("")}</tr>`+U.filter(rel).map(u=>`<tr><td>${u.ic} ${u.n}${u.perm?`<div class="mut">free from SN${u.perm}</div>`:""}</td>${cols.map(s=>`<td><div class="cell ${s===S.sn&&bb===S.bb?"cur":""}">${cell(u,"c",s)}<span class="mut">BM</span>${cell(u,"bh",s)}<span class="mut">J</span></div></td>`).join("")}</tr>`).join("");
+}
+function renderBuilds(){
+ const m=Object.entries(S.mine);$("mine").innerHTML=m.length?m.map(([k,ids])=>{const[b,s,j]=k.split("|");return`<div class="row" style="margin-bottom:6px"><b>BB${b} · SN${s} · Journey ${j}</b> <span class="mut">${ids.map(i=>BY[i]?.n).join(" → ")}</span> <button data-del="${k}">delete</button></div>`}).join(""):`<div class="mut">Nothing saved yet. On the Shop tab tick what you bought (in order) and press "Save as my build".</div>`;
+ $("guide").innerHTML=Object.entries(B).map(([j,opts])=>opts.map((o,i)=>`<div class="row" style="margin-bottom:4px"><b>Journey ${j}</b> <span class="pill">${o[0]}</span> <span class="mut">${o[1].map(x=>BY[x].n).join(" → ")} (${o[1].reduce((a,x)=>a+BY[x].c,0)} BM base)</span> <button data-g="${j}|${i}">copy to my builds (SN0)</button></div>`).join("")).join("");
+}
+function renderRef(){
+ $("ref").innerHTML=`<h2>Supernova requirements (Journeys needed)</h2><table>${SNREQ.map((r,i)=>`<tr><td>SN ${i+1}</td><td>${r}</td></tr>`).join("")}</table>
+ <h2 style="margin-top:14px">Supernova Essence perks (unlock SN4 at Hell)</h2><table>${ESS.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td></tr>`).join("")}</table>
+ <h2 style="margin-top:14px">Big Bang 1 preview (read from your game; requires Journey 46 + Nightmare Universe)</h2><div class="row" style="align-items:start">${Object.entries(BBP).map(([k,v])=>`<div style="flex:1;min-width:250px"><b>${k}</b><ul class="mut">${v.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
+ <details><summary>Light Years per Journey, wiki table (valid in SN0 only; your SN3 game shows higher numbers)</summary><table>${LY.map((v,i)=>`<tr><td>Journey ${i+1}</td><td>${v}</td></tr>`).join("")}</table></details>`}
+// ===== EVENTS =====
+$("grid").onclick=e=>{
+ const x=e.target.closest("[data-x]");if(x){S.extra[x.dataset.x]=x.checked;save();render();return}
+ const ed=e.target.closest("[data-ed]");if(ed){edit(ed.dataset.ed);return}
+ const t=e.target.closest(".tile");if(!t)return;const u=BY[t.dataset.id];if(isPerm(u)||lockReason(u))return;
+ const i=S.own.indexOf(u.id);i>=0?S.own.splice(i,1):S.own.push(u.id);save();render()};
+for(const k of["bb","sn","bh","bonus"])$(k).onchange=e=>{S[k]=Math.max(k==="bh"?1:0,+e.target.value||0);save();render()};
+$("hide").onchange=e=>{S.hide=e.target.checked;save();render()};
+$("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target))};
+$("apply").onclick=()=>{S.own=[];let sp=0;for(const id of plan().ids){const u=BY[id];if(!u||isPerm(u)||lockReason(u))continue;const c=costOf(u);if(sp+c<=budget()){S.own.push(id);sp+=c}}save();render()};
+$("clear").onclick=()=>{S.own=[];save();render()};
+$("nextJ").onclick=()=>{S.bh++;S.own=[];save();render()};
+$("saveMine").onclick=()=>{if(!S.own.length){alert("Tick what you bought first (in order).");return}S.mine[`${S.bb}|${S.sn}|${S.bh}`]=[...S.own];save();render()};
+$("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").onchange=renderCosts;$("callrows").onchange=renderCosts;
+$("ctab").onchange=e=>{const d=e.target.dataset.c;if(!d)return;const[id,f,bb,sn]=d.split("|"),k=kk(id,f,+bb,+sn);if(e.target.value==="")delete S.ov[k];else S.ov[k]=+e.target.value;save();render()};
+document.addEventListener("click",e=>{const d=e.target.dataset;if(d.del){delete S.mine[d.del];save();render()}if(d.g){const[j,i]=d.g.split("|");S.mine[`0|0|${j}`]=[...B[j][i][1]];save();render()}});
+function edit(id){const u=BY[id],c=val(u,"c",S.bb,S.sn),b=val(u,"bh",S.bb,S.sn);$("dt").textContent=`${u.ic} ${u.n}`;
+ $("db").innerHTML=`<p class="mut">Values for Big Bang ${S.bb}, Supernova ${S.sn}. Copy what your game shows.</p><label>BM cost<input type="number" id="ec" value="${c.v}"></label><label style="margin-top:8px">Journey needed (blank = unknown)<input type="number" id="eb" value="${b.v??""}"></label>`;
+ $("dlg").dataset.id=id;$("dlg").showModal()}
+$("dlg").onclose=()=>{const id=$("dlg").dataset.id,r=$("dlg").returnValue;if(r==="ok"){S.ov[kk(id,"c",S.bb,S.sn)]=+$("ec").value;const eb=$("eb").value;if(eb==="")delete S.ov[kk(id,"bh",S.bb,S.sn)];else S.ov[kk(id,"bh",S.bb,S.sn)]=+eb}
+ else if(r==="reset"){delete S.ov[kk(id,"c",S.bb,S.sn)];delete S.ov[kk(id,"bh",S.bb,S.sn)]}else return;save();render()};
+// ===== FILE / BACKUP =====
+let fh=null,wt=null;
+const idb=(m,k,v)=>new Promise((res,rej)=>{const o=indexedDB.open("gicdb",1);o.onupgradeneeded=()=>o.result.createObjectStore("k");o.onsuccess=()=>{const s=o.result.transaction("k",m==="get"?"readonly":"readwrite").objectStore("k");const r=m==="get"?s.get(k):s.put(v,k);r.onsuccess=()=>res(r.result);r.onerror=rej};o.onerror=rej});
+const stat=t=>$("fstat").textContent=t;
+async function fileWrite(){if(!fh)return;clearTimeout(wt);wt=setTimeout(async()=>{try{if(await fh.queryPermission({mode:"readwrite"})!=="granted")return;const w=await fh.createWritable();await w.write(JSON.stringify(S,null,1));await w.close();stat("Linked to "+fh.name+" – saved "+new Date().toLocaleTimeString())}catch(e){stat("File write failed: "+e.message)}},400)}
+async function initFile(){if(!window.showSaveFilePicker){stat("Browser storage only. File API is off (Brave: brave://flags/#file-system-access-api). Use Download backup.");$("fSave").disabled=$("fOpen").disabled=true;return}
+ stat("Browser storage only. Link a file for a real backup.");
+ try{fh=await Promise.race([idb("get","fh"),new Promise((_,r)=>setTimeout(r,2000))])}catch{fh=null}if(fh){if(await fh.queryPermission({mode:"readwrite"})==="granted")stat("Linked to "+fh.name);else{stat("File "+fh.name+" is linked – click Reconnect to allow writing.");$("fRe").style.display=""}}else stat("Browser storage only. Link a file for a real backup.")}
+$("fSave").onclick=async()=>{try{fh=await showSaveFilePicker({suggestedName:"gic-data.json",types:[{accept:{"application/json":[".json"]}}]});await idb("put","fh",fh);$("fRe").style.display="none";save()}catch{}};
+$("fOpen").onclick=async()=>{try{[fh]=await showOpenFilePicker({types:[{accept:{"application/json":[".json"]}}]});await idb("put","fh",fh);S=Object.assign(defS(),JSON.parse(await(await fh.getFile()).text()));localStorage.setItem(KEY,JSON.stringify(S));stat("Opened "+fh.name);render()}catch{}};
+$("fRe").onclick=async()=>{if(await fh.requestPermission({mode:"readwrite"})==="granted"){$("fRe").style.display="none";save()}};
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="gic-data.json";a.click()};
+$("imp").onclick=()=>$("impf").click();$("impf").onchange=async e=>{try{S=Object.assign(defS(),JSON.parse(await e.target.files[0].text()));save();render()}catch{alert("Invalid file")}};
+render();initFile();

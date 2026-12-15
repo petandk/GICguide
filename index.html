@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GIC Guide – Black Matter Planner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Fan-made Black Matter planner for Galaxy Idle Clicker. Not affiliated with the game.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<header>
+<h1><img src="assets/favicon.svg" alt=""> GIC GUIDE</h1>
+<label>Big Bangs<input id="bb" type="number" min="0"></label>
+<label>Supernovas<input id="sn" type="number" min="0"></label>
+<label>Black Hole Journey #<input id="bh" type="number" min="1"></label>
+<label>Bonus BM<input id="bonus" type="number" min="0"></label>
+<label>Black Matter<span class="bm" id="bmv"></span></label>
+<label style="flex-direction:row;align-items:center;gap:5px;padding-bottom:5px"><input type="checkbox" id="hide">hide locked</label>
+<div class="tabs" id="tabs"><button data-t="shop" class="on">Shop</button><button data-t="costs">Costs form</button><button data-t="builds">My builds</button><button data-t="ref">Reference</button><button data-t="data">Data</button></div>
+</header>
+<main>
+<section class="view on" id="v-shop"><div class="shop">
+ <div><div class="journey"><div class="px" id="jt"></div><div class="mut" id="jsub"></div></div><div class="colh"><span>Resources QoL</span><span>General QoL</span><span>Multipliers</span></div><div id="grid"></div>
+ <div class="mut" style="margin-top:8px">Click a tile = mark bought (order matters: it becomes your build order). ✎ edits that tile's cost/unlock. Border colour on the cost circle: <b style="color:var(--ok)">green</b> seen in your game · <b style="color:var(--gold)">gold</b> edited by you · blue wiki · dashed unverified guess.</div></div>
+ <div class="side">
+  <div><h2>Next to buy</h2><div id="nextBox"></div></div>
+  <div class="plan"><h2>Plan for this run <span class="pill" id="planSrc"></span></h2><div class="bar"><i id="bar"></i></div><div class="mut" id="budget"></div><ol id="plan" style="margin-top:8px"></ol>
+   <div class="btns" style="margin-top:8px"><button id="apply">Mark plan bought</button><button id="clear">Clear bought</button><button id="saveMine">Save as my build</button><button id="nextJ">Travel → next Journey</button></div></div>
+  <div><h2>This stage</h2><div id="tips"></div></div>
+  <div><h2>Goals</h2><div id="goals"></div></div>
+ </div></div></section>
+<section class="view" id="v-costs"><div class="panel"><div class="row"><b>Costs &amp; unlock levels</b>
+ <label>Big Bang #<select id="cbb"></select></label><label style="flex-direction:row;align-items:center;gap:5px"><input type="checkbox" id="callrows">show all upgrades</label></div>
+ <p class="mut">Each cell = <b>BM cost</b> · <b>Journey needed</b> at that Supernova count. Type to correct it; clear a cell to go back to the wiki value. Unlock levels carry forward to later Supernovas until you set a new one (they only ever get lower in what I've seen). Costs don't carry – set each SN. Only rows that matter for you are shown unless you tick the box.</p>
+ <div class="legend mut"><span style="color:var(--ok)">■ seen in game</span><span style="color:var(--gold)">■ edited by you</span><span>■ wiki</span><span>┄ unverified guess (Big Bang ≥1)</span><span style="background:#1a2250;padding:0 6px;border-radius:4px">current SN</span></div>
+ <div style="overflow:auto"><table id="ctab"></table></div></div></section>
+<section class="view" id="v-builds"><div class="panel"><h2>Your saved builds</h2><div id="mine"></div></div>
+ <div class="panel"><h2>Guide builds (wiki progression guide, Nov 2024 – Journey 1–10, before Supernovas existed)</h2><div id="guide"></div></div></section>
+<section class="view" id="v-ref"><div class="panel" id="ref"></div></section>
+<section class="view" id="v-data"><div class="panel"><h2>Saving</h2><p id="fstat" class="mut"></p><div class="btns">
+ <button id="fSave">Save to file…</button><button id="fOpen">Open data file…</button><button id="fRe" style="display:none">Reconnect file</button>
+ <button id="exp">Download backup</button><button id="imp">Import backup</button><input type="file" id="impf" accept=".json" style="display:none"></div>
+ <p class="mut">Data is always kept in this browser. Linking a file also writes every change to it (Chrome/Edge; in Brave enable <b>brave://flags/#file-system-access-api</b>, then restart).</p></div>
+ <div class="panel"><h2>Known gaps / notes</h2><ul class="mut"><li>Big Bang shop prices & unlock levels: unknown – fill them in the Costs form after your first Big Bang.</li><li>Whether Black Hole Journey number or Black Matter shop resets at Big Bang: unknown.</li><li>Light Years required per Journey changes with Supernova (your game showed 5.69e6 for Journey 8 in SN3; wiki says 1,000,000).</li><li>"Permanent" (free) upgrades assume the wiki's Supernova numbers.</li></ul></div></section>
+</main>
+
+<dialog id="dlg"><form method="dialog"><h2 id="dt"></h2><div id="db"></div><div class="row" style="margin-top:12px"><button value="ok" id="dok">Save</button><button value="reset" id="drs">Back to wiki value</button><button value="x">Cancel</button></div></form></dialog>
+<footer class="mut" style="text-align:center;padding:0 0 24px">Fan-made tool, not affiliated with the game. Data from the community wiki (gic.game-vault.net), Steam community posts and the author's own game. Icons are generic emoji.</footer>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body></html>
