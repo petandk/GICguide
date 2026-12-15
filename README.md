@@ -75,11 +75,24 @@ On tiles with an extra condition (for example *"Reach Hell in SN4"*) there is a 
 - **Next to buy / Plan for this run** (right side): the buy order with a budget bar, so you can see if you are over budget.
 - Buttons under the plan:
   - **Mark plan bought** – ticks everything in the plan that fits your Black Matter.
+  - **↶ Undo** (or **Ctrl+Z**) – takes back your last change: buying or unbuying, *Mark plan bought*, *Clear bought* and even *Travel*. It remembers the last 50 changes while the page is open.
   - **Clear bought** – unticks everything.
   - **Save as my build** – saves the upgrades you ticked, *in the order you ticked them*, for your current Big Bang / Supernova / Journey.
   - **Travel → next Journey** – opens a window for the next Black Hole, where you choose what to do with your upgrades: **keep all**, **keep only some** (tick the ones to keep), or **start fresh**. It compares what you own with the plan for the next Journey and suggests one of the three, and it shows what to buy next with the Black Matter that is left over. Nothing changes until you press *Travel*.
+- **Click the "Next to buy" card** – marks that upgrade as bought, same as clicking its tile.
 - **✎** on a tile (small pencil, bottom-right): fix that upgrade's **cost** or **Journey needed** if your game shows something different.
 - **hide locked** (top bar): hides all locked tiles.
+- **Unlocking soon** (sidebar): upgrades that open within the next 3 Journeys, so you know what to save Black Matter for.
+
+#### Keyboard shortcuts
+| Key | What it does |
+|---|---|
+| **Tab** | Move between tiles (locked ones are skipped) |
+| **Enter** or **Space** | Buy / unbuy the tile you are on |
+| **N** | Mark the "Next to buy" upgrade as bought |
+| **Ctrl+Z** | Undo |
+
+The shortcuts do nothing while you are typing in a box.
 
 Where does the plan come from? In this order:
 1. **Your own saved build** (it also carries forward to later Journeys until you save a new one).
@@ -106,7 +119,12 @@ Supernova requirements, Supernova Essence perks, the Big Bang 1 preview (keep / 
 - **Download backup / Import backup**: move your data to another device or keep a safe copy.
 - **Save to file… / Open data file…**: writes every change to a file on your PC. Works in Chrome and Edge. In **Brave** first turn on `brave://flags/#file-system-access-api` and restart the browser.
 
-> ⚠️ Clearing your browser's site data deletes your progress. Download a backup now and then.
+> ⚠️ Clearing your browser's site data deletes your progress. Download a backup now and then. If your browser blocks saving completely (some private windows do), a red bar appears at the top to tell you.
+
+**Safe to import anything:** loading a backup checks every value first, so a broken or edited file can't crash the page. Wrong values are dropped or fixed, and the app asks before it replaces your data.
+
+#### Use it like an app (optional)
+On the live site, Chrome, Edge and Brave offer an **Install** button in the address bar. It then opens in its own window. After the first visit it also opens **offline**, and it always loads the newest version when you are online.
 
 ---
 
@@ -136,4 +154,4 @@ Nothing is sent anywhere until you press the GitHub link. You can also add lines
 Fan-made, **not affiliated with the game or its developer**. Data comes from the community wiki (gic.game-vault.net), Steam community posts, and the author's own game. Artwork here is original; icons are emoji. Fonts: Press Start 2P and Pixelify Sans (Google Fonts, SIL OFL).
 
 ## For developers
-Plain HTML/CSS/JS, no build step: `index.html`, `css/style.css`, `js/data.js` (wiki game data), `js/corrections.js` (player-confirmed values, the file to improve), `js/app.js` (logic), `assets/`. Open `index.html` directly or serve the folder with any static host.
+Plain HTML/CSS/JS, no build step: `index.html`, `css/style.css`, `js/data.js` (wiki game data), `js/corrections.js` (player-confirmed values, the file to improve), `js/app.js` (logic), `assets/`, plus `manifest.webmanifest` and `sw.js` for the installable/offline mode (network-first, so updates show up straight away). All outside data (storage, imports, the URL) goes through `cleanState()` in `js/app.js`. Open `index.html` directly or serve the folder with any static host.
