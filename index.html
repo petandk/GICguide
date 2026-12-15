@@ -5,6 +5,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#47012f">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <header>
@@ -17,6 +18,7 @@
 <label style="flex-direction:row;align-items:center;gap:5px;padding-bottom:5px"><input type="checkbox" id="hide">hide locked</label>
 <div class="tabs" id="tabs"><button data-t="shop" class="on">Shop</button><button data-t="costs">Costs form</button><button data-t="builds">My builds</button><button data-t="ref">Reference</button><button data-t="data">Data</button></div>
 </header>
+<div id="saveWarn" class="warn" style="display:none">⚠ Your browser blocked saving, so progress will be lost when you close this page. Use Data → Download backup.</div>
 <main>
 <section class="view on" id="v-shop"><div class="shop">
  <div><div class="journey"><div class="px" id="jt"></div><div class="mut" id="jsub"></div></div><div class="colh"><span>Resources QoL</span><span>General QoL</span><span>Multipliers</span></div><div id="grid"></div>
@@ -24,7 +26,7 @@
  <div class="side">
   <div><h2>Next to buy</h2><div id="nextBox"></div></div>
   <div class="plan"><h2>Plan for this run <span class="pill" id="planSrc"></span></h2><div class="bar"><i id="bar"></i></div><div class="mut" id="budget"></div><ol id="plan" style="margin-top:8px"></ol>
-   <div class="btns" style="margin-top:8px"><button id="apply">Mark plan bought</button><button id="clear">Clear bought</button><button id="saveMine">Save as my build</button><button id="nextJ">Travel → next Journey</button></div></div>
+   <div class="btns" style="margin-top:8px"><button id="apply">Mark plan bought</button><button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="clear">Clear bought</button><button id="saveMine">Save as my build</button><button id="nextJ">Travel → next Journey</button></div></div>
   <div><h2>This stage</h2><div id="tips"></div></div>
   <div><h2>Goals</h2><div id="goals"></div></div>
  </div></div></section>
