@@ -89,3 +89,4 @@ a,.btn{color:var(--gold)}.btn{display:inline-block;padding:6px 10px;border:2px s
 
 .rad{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--tx);text-transform:none;letter-spacing:0;margin:4px 0}
 #tdlg{max-width:min(560px,94vw)}#tsum p{margin:4px 0}
+.nextcard{cursor:pointer;padding:8px;margin:-4px;border:2px dashed var(--gold-d);transition:.1s}.nextcard:hover{border-color:var(--gold);background:#3e380044}.nextcard:active{transform:translateY(2px)}.nexthint{margin-top:8px;font:9px var(--px);color:var(--gold);line-height:1.5}

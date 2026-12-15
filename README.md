@@ -20,7 +20,7 @@ It shows the shop in the same layout as the game, tells you what is unlocked, wh
    | **Bonus BM** | Leave `0`. Only change it if the Black Matter you have in the game is *higher* than the Journey number |
 
 3. Look at the **shop**. The tile with the **pulsing gold border and "▶ BUY NEXT"** is what to buy first.
-4. Buy it in the game, then **click that tile** in the app. It turns green and the gold marker moves to the next one.
+4. Buy it in the game, then **click that tile** (or the **Next to buy** card on the right) in the app. It turns green and the gold marker moves to the next one.
 5. When you travel through the Black Hole, press **"Travel → next Journey"** and pick **keep all / keep some / start fresh** (it suggests one). Repeat from step 3.
 
 That's it. Everything else below is optional.

@@ -52,7 +52,7 @@ function render(){
   <div class="ic">${lr?"🔒":u.ic}</div><div class="tx"><b>${u.n}</b><span class="e">${lr?lr:pm?"Permanent – free":u.e}</span>${u.x&&!lr||u.x&&lr&&S.sn>=(u.sn||0)?`<label class="e" style="flex-direction:row;gap:4px"><input type="checkbox" data-x="${u.id}" ${S.extra[u.id]?"checked":""}>${u.x}</label>`:""}</div>
   <div class="cost ${pm?"mine":cv.s}" title="${srcTitle(cv)}">${pm?"0":cv.v}</div><button class="ed" data-ed="${u.id}" title="edit cost/unlock">✎</button></div>`}).join("");
  // next box
- const nu=BY[nextId];$("nextBox").innerHTML=nu?`<div style="font-size:18px">${nu.ic} <b>${nu.n}</b></div><div class="mut">${nu.e}</div><div style="margin-top:6px">Cost <b style="color:var(--gold)">${costOf(nu)} BM</b> · you have <b>${left}</b> free${costOf(nu)>left?` <span style="color:var(--bad)">– not enough</span>`:""}</div>`:`<div class="mut">${P.ids.length?"Plan complete (or nothing unlocked yet).":"No plan yet – tick upgrades and save as your build."}</div>`;
+ const nu=BY[nextId];$("nextBox").innerHTML=nu?`<div class="nextcard" data-next="${nu.id}" title="Click to mark as bought"><div style="font-size:18px">${nu.ic} <b>${nu.n}</b></div><div class="mut">${nu.e}</div><div style="margin-top:6px">Cost <b style="color:var(--gold)">${costOf(nu)} BM</b> · you have <b>${left}</b> free${costOf(nu)>left?` <span style="color:var(--bad)">– not enough</span>`:""}</div><div class="nexthint">✔ Click this card to mark it as bought</div></div>`:`<div class="mut">${P.ids.length?"Plan complete (or nothing unlocked yet).":"No plan yet – tick upgrades and save as your build."}</div>`;
  // plan list
  let run=0;$("plan").innerHTML=P.ids.map(id=>{const u=BY[id];if(!u)return"";const own=isOwned(u),lr=lockReason(u),c=costOf(u);if(!own&&!lr)run+=c;else if(own&&!isPerm(u))run+=c;
   const cl=own?"done":lr?"lock":run>budget()?"over":"";return`<li class="${cl}">${u.ic} ${u.n} <span class="mut">${isPerm(u)?"free":c+" BM"}${lr?" · locked":""}${!own&&!lr&&run>budget()?" · over budget":""}</span></li>`}).join("")||"<li class='mut'>empty</li>";
@@ -117,6 +117,7 @@ function openTravel(){TV=travelInfo();
  $("tb").querySelectorAll("input").forEach(e=>e.onchange=travelSummary);travelSummary();$("tdlg").showModal()}
 function confirmTravel(){const K=travelKept();S.own=S.own.filter(id=>K.includes(id));S.bh=TV.nb;save();render()}
 // ===== EVENTS =====
+$("nextBox").onclick=e=>{const c=e.target.closest("[data-next]");if(!c)return;const u=BY[c.dataset.next];if(!u||isOwned(u)||lockReason(u))return;S.own.push(u.id);save();render()};
 $("grid").onclick=e=>{
  const x=e.target.closest("[data-x]");if(x){S.extra[x.dataset.x]=x.checked;save();render();return}
  const ed=e.target.closest("[data-ed]");if(ed){edit(ed.dataset.ed);return}
