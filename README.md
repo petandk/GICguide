@@ -21,7 +21,7 @@ It shows the shop in the same layout as the game, tells you what is unlocked, wh
 
 3. Look at the **shop**. The tile with the **pulsing gold border and "▶ BUY NEXT"** is what to buy first.
 4. Buy it in the game, then **click that tile** in the app. It turns green and the gold marker moves to the next one.
-5. When you travel through the Black Hole, press **"Travel → next Journey"**. Repeat from step 3.
+5. When you travel through the Black Hole, press **"Travel → next Journey"** and pick **keep all / keep some / start fresh** (it suggests one). Repeat from step 3.
 
 That's it. Everything else below is optional.
 
@@ -77,7 +77,7 @@ On tiles with an extra condition (for example *"Reach Hell in SN4"*) there is a 
   - **Mark plan bought** – ticks everything in the plan that fits your Black Matter.
   - **Clear bought** – unticks everything.
   - **Save as my build** – saves the upgrades you ticked, *in the order you ticked them*, for your current Big Bang / Supernova / Journey.
-  - **Travel → next Journey** – goes to the next Journey and clears the ticks (the game refunds your Black Matter on each travel).
+  - **Travel → next Journey** – opens a window for the next Black Hole, where you choose what to do with your upgrades: **keep all**, **keep only some** (tick the ones to keep), or **start fresh**. It compares what you own with the plan for the next Journey and suggests one of the three, and it shows what to buy next with the Black Matter that is left over. Nothing changes until you press *Travel*.
 - **✎** on a tile (small pencil, bottom-right): fix that upgrade's **cost** or **Journey needed** if your game shows something different.
 - **hide locked** (top bar): hides all locked tiles.
 

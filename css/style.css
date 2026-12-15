@@ -86,3 +86,6 @@ input,select,.cell input{font-family:var(--ui)}
 
 textarea{width:100%;min-height:120px;background:#05060b;color:var(--gold);border:2px solid var(--steel);font:12px ui-monospace,Consolas,monospace;padding:8px;margin-top:8px}
 a,.btn{color:var(--gold)}.btn{display:inline-block;padding:6px 10px;border:2px solid var(--steel);background:var(--steel-d);text-decoration:none;box-shadow:0 3px 0 #000;margin-top:8px}.btn:hover{border-color:var(--gold)}
+
+.rad{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--tx);text-transform:none;letter-spacing:0;margin:4px 0}
+#tdlg{max-width:min(560px,94vw)}#tsum p{margin:4px 0}

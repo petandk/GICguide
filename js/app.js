@@ -79,6 +79,42 @@ function renderRef(){
  <h2 style="margin-top:14px">Supernova Essence perks (unlock SN4 at Hell)</h2><table>${ESS.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td></tr>`).join("")}</table>
  <h2 style="margin-top:14px">Big Bang 1 preview (read from your game; requires Journey 46 + Nightmare Universe)</h2><div class="row" style="align-items:start">${Object.entries(BBP).map(([k,v])=>`<div style="flex:1;min-width:250px"><b>${k}</b><ul class="mut">${v.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
  <details><summary>Light Years per Journey, wiki table (valid in SN0 only; your SN3 game shows higher numbers)</summary><table>${LY.map((v,i)=>`<tr><td>Journey ${i+1}</td><td>${v}</td></tr>`).join("")}</table></details>`}
+// ===== TRAVEL TO NEXT BLACK HOLE (keep all / keep some / start fresh) =====
+const withBh=(b,fn)=>{const o=S.bh;S.bh=b;try{return fn()}finally{S.bh=o}};
+let TV=null;
+function travelInfo(){const nb=S.bh+1;return withBh(nb,()=>{const P=plan();
+ const target=P.ids.filter(id=>{const u=BY[id];return u&&!isPerm(u)&&unlocked(u)});
+ const owned=S.own.filter(id=>BY[id]&&!isPerm(BY[id]));
+ return{nb,src:P.src,target,owned,budget:nb+S.bonus}})}
+function travelKept(){const m=document.querySelector('#tdlg input[name=tm]:checked').value;
+ if(m==="all")return TV.owned.slice();if(m==="none")return[];
+ return[...document.querySelectorAll("#tdlg [data-keep]")].filter(x=>x.checked).map(x=>x.dataset.keep)}
+function travelSummary(){const K=travelKept();
+ const r=withBh(TV.nb,()=>{let sp=K.reduce((s,id)=>s+costOf(BY[id]),0);const add=[];
+  for(const id of TV.target){if(K.includes(id))continue;const c=costOf(BY[id]);if(sp+c<=TV.budget){add.push(id);sp+=c}}
+  return{keptCost:K.reduce((s,id)=>s+costOf(BY[id]),0),add,free:TV.budget-sp}});
+ const nm=id=>BY[id].ic+" "+BY[id].n;const dropped=TV.owned.filter(i=>!K.includes(i));
+ $("tsum").innerHTML=`<p><b>Kept:</b> ${K.length?K.map(nm).join(", "):"nothing"} <span class="mut">(${r.keptCost} BM)</span></p>
+  <p><b>Dropped / refunded:</b> ${dropped.length?dropped.map(nm).join(", "):"nothing"}</p>
+  <p><b>Then buy, in this order:</b> ${r.add.length?r.add.map(id=>nm(id)+" ("+costOf(BY[id])+" BM)").join(" → "):"nothing more fits"}</p>
+  <p class="mut">Black Matter after travelling: ${TV.budget} · left over after these: ${r.free}</p>`;
+ $("tkeep").style.opacity=document.querySelector('#tdlg input[name=tm]:checked').value==="some"?1:.4}
+function openTravel(){TV=travelInfo();
+ const keepIn=TV.owned.filter(i=>TV.target.includes(i)),drop=TV.owned.filter(i=>!TV.target.includes(i));
+ let rec,mode;
+ if(!TV.owned.length){rec="You have nothing bought, so there is nothing to keep. Just buy the plan.";mode="none"}
+ else if(!drop.length){rec="Everything you own is also in the plan for the next Journey, so keep all of it.";mode="all"}
+ else if(!keepIn.length){rec="None of what you own is in the plan for the next Journey, so start fresh.";mode="none"}
+ else{rec=`Keep ${keepIn.length}, drop ${drop.length} that the next plan doesn't use (selected below).`;mode="some"}
+ $("tt").textContent=`Travel to Journey ${TV.nb}`;
+ $("tb").innerHTML=`<p class="mut">Black Matter ${budget()} → ${TV.budget}. Plan used: ${TV.src}.</p><p><b>Suggestion:</b> ${rec}</p>
+  <label class="rad"><input type="radio" name="tm" value="all" ${mode==="all"?"checked":""}> Keep all my upgrades</label>
+  <label class="rad"><input type="radio" name="tm" value="some" ${mode==="some"?"checked":""}> Keep only some</label>
+  <div id="tkeep" style="margin:2px 0 4px 24px">${TV.owned.length?TV.owned.map(id=>`<label class="rad"><input type="checkbox" data-keep="${id}" ${TV.target.includes(id)?"checked":""}> ${BY[id].ic} ${BY[id].n}${TV.target.includes(id)?"":' <span class="mut">(not in next plan)</span>'}</label>`).join(""):'<span class="mut">nothing owned</span>'}</div>
+  <label class="rad"><input type="radio" name="tm" value="none" ${mode==="none"?"checked":""}> Start fresh (clear everything and re-buy the plan)</label>
+  <div id="tsum" style="margin-top:8px"></div>`;
+ $("tb").querySelectorAll("input").forEach(e=>e.onchange=travelSummary);travelSummary();$("tdlg").showModal()}
+function confirmTravel(){const K=travelKept();S.own=S.own.filter(id=>K.includes(id));S.bh=TV.nb;save();render()}
 // ===== EVENTS =====
 $("grid").onclick=e=>{
  const x=e.target.closest("[data-x]");if(x){S.extra[x.dataset.x]=x.checked;save();render();return}
@@ -90,7 +126,8 @@ $("hide").onchange=e=>{S.hide=e.target.checked;save();render()};
 $("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===e.target))};
 $("apply").onclick=()=>{S.own=[];let sp=0;for(const id of plan().ids){const u=BY[id];if(!u||isPerm(u)||lockReason(u))continue;const c=costOf(u);if(sp+c<=budget()){S.own.push(id);sp+=c}}save();render()};
 $("clear").onclick=()=>{S.own=[];save();render()};
-$("nextJ").onclick=()=>{S.bh++;S.own=[];save();render()};
+$("nextJ").onclick=openTravel;
+$("tgo").onclick=e=>{e.preventDefault();confirmTravel();$("tdlg").close()};
 $("saveMine").onclick=()=>{if(!S.own.length){alert("Tick what you bought first (in order).");return}S.mine[`${S.bb}|${S.sn}|${S.bh}`]=[...S.own];save();render()};
 $("cbb").innerHTML=[0,1,2,3].map(i=>`<option>${i}</option>`).join("");$("cbb").onchange=renderCosts;$("csn").innerHTML='<option value="cur">current SN</option><option value="all">all SN (wide)</option>'+[0,1,2,3,4,5,6,7].map(i=>`<option value="${i}">SN ${i}</option>`).join("");$("cbb").value=S.bb;$("csn").value=innerWidth<1100?"cur":"all";$("csn").onchange=renderCosts;$("callrows").onchange=renderCosts;
 $("ctab").onchange=e=>{const d=e.target.dataset.c;if(!d)return;const[id,f,bb,sn]=d.split("|"),k=kk(id,f,+bb,+sn);if(e.target.value==="")delete S.ov[k];else S.ov[k]=+e.target.value;save();render()};
