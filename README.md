@@ -27,6 +27,22 @@ That's it. Everything else below is optional.
 
 ---
 
+## Screenshots
+
+**Shop tab** – same layout as the game. Green tiles are marked as bought, gold tiles are already permanent, red ones are locked, and the pulsing gold tile is what to buy next. The right side shows your buy order and budget.
+
+![Shop tab: the Black Hole shop with three upgrades bought and the next one highlighted](docs/shop.png)
+
+**Costs form** – fix any price or unlock level when your game shows something different. Green borders are values confirmed in a real game, gold ones are edited by you.
+
+![Costs form: table of costs and unlock levels per Supernova](docs/costs.png)
+
+**On a phone or a narrow window** – the shop becomes 2 columns and a coloured stripe on each tile shows its category.
+
+<img src="docs/phone.png" alt="Phone layout of the shop tab" width="320">
+
+---
+
 ## How to read the shop
 
 The shop uses the **same 4 columns × 9 rows as the game**: *Resources QoL* (column 1), *General QoL* (columns 2 and 3), *Multipliers* (column 4).
